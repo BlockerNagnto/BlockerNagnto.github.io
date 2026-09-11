@@ -4,12 +4,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
 <title>Template Editor:Loadout</title>
 <style>
-body{font-family:sans-serif;background:#eee;color:#333;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center}
-h1{margin:0 0 10px 0;font-size:24px;color:#112}
-.intro{max-width:800px;text-align:center;margin-bottom:20px;font-size:14px;color:#555;line-height:1.5}
-.container{display:flex;gap:20px;max-width:1100px;width:100%;align-items:stretch}
+:root{color-scheme:light}
+body.dark-theme{color-scheme:dark}
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#6a9eb5;color:#333;margin:0;padding:0;display:flex;flex-direction:column;min-height:100vh}
+.page-content{padding:24px 24px 40px;display:flex;flex-direction:column;align-items:center;width:calc(100% - 32px);margin:0 auto 24px;align-self:center;background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.15);position:relative;z-index:1}
+h1{margin:0;font-size:24px;color:#112}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::marker{content:''}
+
+/* ---- wiki header: background photo is FIXED (doesn't scroll), header/nav sit on top
+   fully transparent, content card scrolls up over the photo ---- */
+.wh-bgphoto{position:fixed;top:0;left:0;width:100%;height:170px;z-index:0;
+background-image:linear-gradient(180deg,rgba(106,158,181,0) 0%,rgba(106,158,181,0) 70%,rgba(106,158,181,1) 100%),url('https://static.wikia.nocookie.net/corebound-game/images/b/b5/Site-background-light');background-size:cover;background-position:center;background-repeat:no-repeat}
+body.dark-theme .wh-bgphoto{background-image:linear-gradient(180deg,rgba(15,18,20,0) 0%,rgba(15,18,20,0) 70%,rgba(15,18,20,1) 100%),url('https://static.wikia.nocookie.net/corebound-game/images/0/08/Site-background-dark')}
+.wh{position:relative;z-index:2;font-family:Arial,Helvetica,sans-serif;color:#fff;width:100%;background:transparent}
+.wh-top{display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:nowrap}
+@media(max-width:600px){.wh-top{flex-wrap:wrap}}
+.wh-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;flex-shrink:0}
+.wh-logo{height:62px;width:auto;display:block}
+.wh-title{font-size:21px;font-weight:700;color:#fff;letter-spacing:.2px;white-space:nowrap}
+.wh-tools{display:flex;align-items:center;gap:2px;margin-left:auto;flex-shrink:0}
+.wh-iconbtn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:transparent;border:none;color:#fff;cursor:pointer;text-decoration:none}
+.wh-iconbtn:hover{background:rgba(255,255,255,.15)}
+.wh-moremenu{position:relative}
+.wh-menu{position:absolute;right:0;top:38px;background:#fff;color:#222;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.25);min-width:150px;padding:6px 0;z-index:80}
+.wh-menu a{display:block;padding:8px 14px;color:#222;text-decoration:none;font-size:13px}
+.wh-menu a:hover{background:#f2f4f6}
+
+.wh-nav{display:flex;flex-wrap:nowrap;background:transparent}
+.wh-navitem{position:relative}
+.wh-navitem>summary{display:flex;align-items:center;gap:5px;padding:12px 15px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px}
+.wh-navitem>summary:hover{background:rgba(255,255,255,.1)}
+.wh-navitem>summary a{color:inherit;text-decoration:none}
+.wh-navitem>summary svg{opacity:.7;flex-shrink:0}
+.wh-navmenu{position:absolute;left:0;top:100%;background:#fff;color:#222;min-width:210px;box-shadow:0 4px 14px rgba(0,0,0,.3);border-radius:0 0 6px 6px;padding:6px 0;z-index:75;max-height:70vh;overflow-y:auto;text-transform:none}
+.wh-navmenu>a{display:block;padding:8px 16px;color:#222;text-decoration:none;font-size:13px}
+.wh-navmenu>a:hover{background:#f2f4f6}
+.wh-navsub{border-top:1px solid #eee}
+.wh-navsub:first-child{border-top:none}
+.wh-navsub>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 16px;font-size:13px;font-weight:600;color:#222}
+.wh-navsub>summary:hover{background:#f2f4f6}
+.wh-navsub>summary a{color:inherit;text-decoration:none}
+.wh-navsubmenu{padding:2px 0 6px 14px;background:#fafbfc}
+.wh-navsubmenu a{display:block;padding:6px 12px;color:#444;text-decoration:none;font-size:12.5px}
+.wh-navsubmenu a:hover{background:#eef1f4;color:#222}
+
+/* ---- page action toolbar ---- */
+.page-toolbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+.page-toolbar-actions{display:flex;align-items:center;gap:6px}
+.pt-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13px;font-weight:600;color:#3366cc;text-decoration:none;border-radius:4px;border:1px solid #c8ccd1;background:#fff;cursor:pointer}
+.pt-btn:hover{background:#f2f6fc}
+.pt-iconbtn{padding:7px 9px}
+.pt-moremenu{position:relative}
+.pt-menu{position:absolute;right:0;top:38px;background:#fff;border:1px solid #c8ccd1;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);min-width:130px;padding:4px 0;z-index:70}
+.pt-menu a,.pt-menu button{display:block;width:100%;text-align:left;padding:8px 14px;font-size:13px;color:#222;background:none;border:none;cursor:pointer;text-decoration:none;font-family:inherit}
+.pt-menu a:hover,.pt-menu button:hover{background:#f2f4f6}
+
+/* ---- dark theme (toggled via the moon button, no extra assets) ---- */
+body.dark-theme{background:#0f1214;color:#ddd}
+body.dark-theme .page-content{background:#1b1b1f}
+body.dark-theme .preview-panel{background-color:#26262b;border-color:#3a3a40}
+body.dark-theme .selection-panel{background:#26262b;border-color:#3a3a40;color:#ddd}
+body.dark-theme .item-card{background:#2f2f35;border-color:#45454c;color:#ddd}
+body.dark-theme .item-card:hover{background:#37424f;border-color:#5a7cc9}
+body.dark-theme textarea{background:#141417;color:#ddd;border-color:#3a3a40}
+body.dark-theme .tier-select,body.dark-theme select{background:#2f2f35;color:#ddd;border-color:#45454c}
+body.dark-theme .category h3{border-color:#3a3a40}
+body.dark-theme .page-toolbar-title{color:#eee}
+body.dark-theme .pt-btn{background:#2a2a30;border-color:#45454c;color:#7fa8ff}
+body.dark-theme .pt-menu{background:#2a2a30;border-color:#45454c}
+body.dark-theme .pt-menu a,body.dark-theme .pt-menu button{color:#ddd}
+body.dark-theme .pt-menu a:hover,body.dark-theme .pt-menu button:hover{background:#37373f}
+body.dark-theme .intro{color:#aaa}
+
+@media(max-width:700px){
+.wh-title{display:none}
+}
+.intro{width:100%;text-align:left;margin-bottom:20px;font-size:14px;color:#555;line-height:1.5}
+.container{display:flex;gap:20px;width:100%;align-items:stretch}
 .preview-panel{flex:1;background:url('data:image/svg+xml;utf8,<svg width="20" height="20" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="20" fill="none"/><rect width="10" height="10" fill="rgba(0,0,0,0.05)"/><rect x="10" y="10" width="10" height="10" fill="rgba(0,0,0,0.05)"/></svg>') #fff;border:1px solid #c8ccd1;border-radius:8px;padding:20px;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-width:0}
 .hull-box{background:rgba(30,30,30,0.6);border-radius:16px;padding:10px;display:inline-block;margin-bottom:20px;flex-shrink:0}
 .grid{display:grid;gap:4px}
@@ -34,7 +111,7 @@ h1{margin:0 0 10px 0;font-size:24px;color:#112}
 .aux-field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:bold;color:#333}
 .aux-field select{padding:6px;font-size:13px;border:1px solid #a2a9b1;border-radius:4px}
 .aux-field.checkbox-row{flex-direction:row;align-items:center;gap:6px;font-weight:normal}
-.output-area{width:100%;max-width:1100px;margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.output-area{width:100%;margin-top:20px;display:flex;flex-direction:column;gap:8px}
 textarea{width:100%;height:150px;font-family:monospace;padding:10px;border:1px solid #a2a9b1;border-radius:4px;resize:vertical;box-sizing:border-box;background:#f8f9fa}
 button.copy{padding:8px 16px;background:#3366cc;color:white;border:none;border-radius:4px;cursor:pointer;align-self:flex-end;font-weight:bold}
 button.copy:hover{background:#2a4b8d}
@@ -46,7 +123,182 @@ button.copy:hover{background:#2a4b8d}
 </style>
 </head>
 <body>
+<div class="wh-wrap">
+<div class="wh-bgphoto"></div>
+<header class="wh">
+<div class="wh-top">
+<a class="wh-brand" href="https://corebound-game.fandom.com/wiki/Corebound_game_Wiki">
+<img class="wh-logo" src="https://static.wikia.nocookie.net/corebound-game/images/e/e6/Site-logo.png/revision/latest?cb=20260717171047" alt="Corebound Wiki" width="120" height="48" loading="eager" decoding="async">
+<span class="wh-title">Corebound Wiki</span>
+</a>
+<div class="wh-tools">
+<a class="wh-iconbtn" href="https://corebound-game.fandom.com/f" title="Discussions" aria-label="Discussions"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h14v10H8l-4 3v-3H3z"/></svg></a>
+<a class="wh-iconbtn" href="https://corebound-game.fandom.com/wiki/Special:RecentChanges" title="Recent changes" aria-label="Recent changes"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 11h4l2 6 4-14 2 8h4"/></svg></a>
+<button type="button" class="wh-iconbtn" title="Toggle dark theme" aria-label="Toggle dark theme" onclick="document.body.classList.toggle('dark-theme')"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M15.5 12.3A6.5 6.5 0 018 4.5c0-.55.06-1.08.18-1.6A7 7 0 1017.1 13a6.9 6.9 0 01-1.6-.7z"/></svg></button>
+<details class="wh-moremenu">
+<summary class="wh-iconbtn" aria-label="More"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg></summary>
+<div class="wh-menu">
+<a href="https://corebound-game.fandom.com/wiki/Special:CreatePage">Add page</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:Upload">Upload file</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:AdminDashboard">Admin dashboard</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:SpecialPages">Special pages</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:Analytics">Analytics</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:ThemeDesigner">Theme designer</a>
+</div>
+</details>
+</div>
+</div>
+<nav class="wh-nav">
+<details class="wh-navitem">
+<summary>Explore <svg viewBox="0 0 12 8" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navmenu">
+<a href="https://corebound-game.fandom.com/wiki/Corebound_game_Wiki">Home</a>
+<a href="https://corebound-game.fandom.com/f">Discussions</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:AllPages">All Pages</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:Community">Community</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:AllMaps">Interactive Maps</a>
+<a href="https://corebound-game.fandom.com/Blog:Recent_posts">Recent Blog Posts</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:Random">Random Page</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:NewFiles?mediatype=VIDEO&amp;wpFormIdentifier=specialnewimages">Videos</a>
+<a href="https://corebound-game.fandom.com/wiki/Special:NewFiles">Images</a>
+</div>
+</details>
+<details class="wh-navitem">
+<summary><a href="https://corebound-game.fandom.com/wiki/Levels">Levels</a> <svg viewBox="0 0 12 8" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navmenu">
+<a href="https://corebound-game.fandom.com/wiki/Lost_Scrapyard">Lost Scrapyard</a>
+<a href="https://corebound-game.fandom.com/wiki/Crystal_Quarry">Crystal Quarry</a>
+<a href="https://corebound-game.fandom.com/wiki/Beacon_City">Beacon City</a>
+<a href="https://corebound-game.fandom.com/wiki/Desolate_Drains">Desolate Drains</a>
+<a href="https://corebound-game.fandom.com/wiki/Icy_Hollow">Icy Hollow</a>
+<a href="https://corebound-game.fandom.com/wiki/Kinetic_Workshop">Kinetic Workshop</a>
+<a href="https://corebound-game.fandom.com/wiki/Volcanic_Chasm">Volcanic Chasm</a>
+</div>
+</details>
+<details class="wh-navitem">
+<summary><a href="https://corebound-game.fandom.com/wiki/Items">Items</a> <svg viewBox="0 0 12 8" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navmenu">
+<details class="wh-navsub">
+<summary><a href="https://corebound-game.fandom.com/wiki/Hulls">Hulls</a> <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Crawler">Crawler</a>
+<a href="https://corebound-game.fandom.com/wiki/Driver">Driver</a>
+<a href="https://corebound-game.fandom.com/wiki/Dasher">Dasher</a>
+<a href="https://corebound-game.fandom.com/wiki/Tank">Tank</a>
+</div>
+</details>
+<details class="wh-navsub">
+<summary><a href="https://corebound-game.fandom.com/wiki/Weapons">Weapons</a> <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Amp">Amp</a>
+<a href="https://corebound-game.fandom.com/wiki/Ember">Ember</a>
+<a href="https://corebound-game.fandom.com/wiki/Mortar">Mortar</a>
+<a href="https://corebound-game.fandom.com/wiki/Node">Node</a>
+<a href="https://corebound-game.fandom.com/wiki/Nova">Nova</a>
+<a href="https://corebound-game.fandom.com/wiki/Siphon">Siphon</a>
+<a href="https://corebound-game.fandom.com/wiki/Ranger">Ranger</a>
+<a href="https://corebound-game.fandom.com/wiki/Surge_Crystal">Surge Crystal</a>
+<a href="https://corebound-game.fandom.com/wiki/Turret">Turret</a>
+</div>
+</details>
+<details class="wh-navsub">
+<summary>Techs <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Detacher">Detacher</a>
+<a href="https://corebound-game.fandom.com/wiki/Drone">Drone</a>
+<a href="https://corebound-game.fandom.com/wiki/Hookshot">Hookshot</a>
+<a href="https://corebound-game.fandom.com/wiki/Hull_Shred">Hull Shred</a>
+<a href="https://corebound-game.fandom.com/wiki/Leech_Core">Leech Core</a>
+<a href="https://corebound-game.fandom.com/wiki/Magnifier">Magnifier</a>
+<a href="https://corebound-game.fandom.com/wiki/Motor">Motor</a>
+<a href="https://corebound-game.fandom.com/wiki/Overdrive_Cell">Overdrive Cell</a>
+<a href="https://corebound-game.fandom.com/wiki/Propeller">Propeller</a>
+<a href="https://corebound-game.fandom.com/wiki/Shield_Unit">Shield Unit</a>
+</div>
+</details>
+<details class="wh-navsub">
+<summary><a href="https://corebound-game.fandom.com/wiki/Aux._Tech">Aux. Tech</a> <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Core_Filter">Core Filter</a>
+<a href="https://corebound-game.fandom.com/wiki/Core_Inverter">Core Inverter</a>
+<a href="https://corebound-game.fandom.com/wiki/Core_Fragment">Core Fragment</a>
+</div>
+</details>
+</div>
+</details>
+<details class="wh-navitem">
+<summary>New version 1.2.0 is out! <svg viewBox="0 0 12 8" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navmenu">
+<a href="https://corebound-game.fandom.com/wiki/Volcanic_Chasm">Volcanic Chasm</a>
+<a href="https://corebound-game.fandom.com/wiki/Chasm_Crate">Chasm Crate</a>
+<a href="https://corebound-game.fandom.com/wiki/Detacher">Detacher</a>
+<a href="https://corebound-game.fandom.com/wiki/Siphon">Siphon</a>
+<a href="https://corebound-game.fandom.com/wiki/Stitcher">Stitcher</a>
+<a href="https://corebound-game.fandom.com/wiki/Forgeling">Forgeling</a>
+<a href="https://corebound-game.fandom.com/wiki/Pyroclast">Pyroclast</a>
+</div>
+</details>
+<details class="wh-navitem">
+<summary>Wiki Content <svg viewBox="0 0 12 8" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navmenu">
+<details class="wh-navsub">
+<summary>Recently Changed Pages <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Promo_Codes">Promo Codes</a>
+<a href="https://corebound-game.fandom.com/wiki/Icy_Hollow">Icy Hollow</a>
+<a href="https://corebound-game.fandom.com/wiki/Stridelord">Stridelord</a>
+<a href="https://corebound-game.fandom.com/wiki/City_Crate">City Crate</a>
+<a href="https://corebound-game.fandom.com/wiki/Quarry_Crate">Quarry Crate</a>
+<a href="https://corebound-game.fandom.com/wiki/Health">Health</a>
+<a href="https://corebound-game.fandom.com/wiki/Scrapyard_Crate">Scrapyard Crate</a>
+</div>
+</details>
+<details class="wh-navsub">
+<summary><a href="https://corebound-game.fandom.com/wiki/Category:Enemies">Enemies</a> <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Box">Box</a>
+<a href="https://corebound-game.fandom.com/wiki/Springling">Springling</a>
+<a href="https://corebound-game.fandom.com/wiki/Scraplash">Scraplash</a>
+<a href="https://corebound-game.fandom.com/wiki/Dreadnought">Dreadnought</a>
+<a href="https://corebound-game.fandom.com/wiki/Bubblemound">Bubblemound</a>
+<a href="https://corebound-game.fandom.com/wiki/Drill">Drill</a>
+<a href="https://corebound-game.fandom.com/wiki/Wiremaw">Wiremaw</a>
+</div>
+</details>
+<details class="wh-navsub">
+<summary><a href="https://corebound-game.fandom.com/wiki/Category:Tech">Tech</a> <svg viewBox="0 0 12 8" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5 5-5"/></svg></summary>
+<div class="wh-navsubmenu">
+<a href="https://corebound-game.fandom.com/wiki/Hull_Shred">Hull Shred</a>
+<a href="https://corebound-game.fandom.com/wiki/Motor">Motor</a>
+<a href="https://corebound-game.fandom.com/wiki/Hookshot">Hookshot</a>
+<a href="https://corebound-game.fandom.com/wiki/Leech_Core">Leech Core</a>
+<a href="https://corebound-game.fandom.com/wiki/Drone">Drone</a>
+<a href="https://corebound-game.fandom.com/wiki/Magnifier">Magnifier</a>
+<a href="https://corebound-game.fandom.com/wiki/Propeller">Propeller</a>
+</div>
+</details>
+</div>
+</details>
+</nav>
+</header>
+</div>
+<div class="page-content">
+<div class="page-toolbar">
 <h1>Template Editor: Loadout</h1>
+<div class="page-toolbar-actions">
+<a class="pt-btn" href="https://github.com/BlockerNagnto/BlockerNagnto.github.io/blob/main/corebound/wiki/Template_Editor/Loadout/index.html" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.3"/></svg>
+View source
+</a>
+<details class="pt-moremenu">
+<summary class="pt-btn pt-iconbtn" aria-label="More"><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg></summary>
+<div class="pt-menu">
+<a href="https://github.com/BlockerNagnto/BlockerNagnto.github.io/commits/main/corebound/wiki/Template_Editor/Loadout/index.html" target="_blank" rel="noopener noreferrer">History</a>
+<button type="button" onclick="location.reload()">Refresh</button>
+</div>
+</details>
+</div>
+</div>
 <div class="intro">
 This tool is designed to help you quickly construct and visualize the {{<a href="https://corebound-game.fandom.com/wiki/Template:Loadout">Loadout</a>}} template for The Corebound Wiki. Select a tier, pick your items from the right panel to fill the visual grid, and the corresponding wikitext will be automatically generated below. Dynamic tech slots are calculated based on your hull tier, node bonuses, and Nexus bonus, matching Module:HullLayout.
 </div>
@@ -111,6 +363,18 @@ Core Fragment count
 <textarea id="output" readonly></textarea>
 <button class="copy" onclick="copyCode()">Copy Wikitext</button>
 </div>
+</div>
+<script>
+document.querySelectorAll('.wh-nav > .wh-navitem').forEach(function(d){
+d.addEventListener('toggle',function(){
+if(d.open){
+document.querySelectorAll('.wh-nav > .wh-navitem').forEach(function(o){
+if(o!==d)o.open=false;
+});
+}
+});
+});
+</script>
 <script>
 const items={
 Hulls:['Crawler','Driver','Dasher','Tank'],
