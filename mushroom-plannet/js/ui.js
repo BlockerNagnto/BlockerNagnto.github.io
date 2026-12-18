@@ -6,10 +6,10 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;let dx=(e.clie
 const up=e=>{if(e.pointerId===pid){pid=null;G.inp.x=G.inp.y=0}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const b=$('bite');
-b.addEventListener('pointerdown',e=>{G.inp.bite=true;e.preventDefault()});
+b.addEventListener('pointerdown',e=>{G.inp.bite=true;G.inp.tap=true;e.preventDefault()});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>G.inp.bite=false));
 const K={};
-addEventListener('keydown',e=>{K[e.key]=1;if(e.key===' ')G.inp.bite=true;key()});
+addEventListener('keydown',e=>{K[e.key]=1;if(e.key===' '){G.inp.bite=true;G.inp.tap=true}key()});
 addEventListener('keyup',e=>{K[e.key]=0;if(e.key===' ')G.inp.bite=false;key()});
 function key(){G.inp.x=(K.d||K.ArrowRight?1:0)-(K.a||K.ArrowLeft?1:0);G.inp.y=(K.s||K.ArrowDown?1:0)-(K.w||K.ArrowUp?1:0)}
 const TT=[['礦化',20],['生靈',50],['孢子船',120]];
@@ -34,6 +34,7 @@ $('bRo').onclick=()=>show('ro');$('bTe').onclick=()=>show('te');$('bCr').onclick
 $('bSw').onclick=()=>{const l=mine();if(l.length)G.sel=l[(l.indexOf(G.sel)+1)%l.length]};
 $('bCam').onclick=()=>{G.camOn=!G.camOn;$('bCam').style.opacity=G.camOn?1:.5};
 $('bZ').onclick=()=>{G.zoom=G.zoom>2.5?2:G.zoom>1.5?1.2:3};
+$('bR').onclick=()=>location.reload();
 pn.addEventListener('click',ev=>{
  const t=ev.target.closest('button');if(!t)return;
  const a=t.dataset.a,e=G.ents.find(o=>o.id==t.dataset.i);
@@ -56,7 +57,8 @@ G.loadHash=()=>{
 };
 G.hud=()=>{
  $('hf').textContent='食物 '+Math.floor(G.food);$('hs').textContent='孢子 '+Math.floor(G.spores);$('hn').textContent='族群 '+mine().length;
- if(G.over){$('end').hidden=false}else if(!G.sel){$('end').hidden=false;$('end').textContent='菌群覆滅，重整再來'}
+ if(G.over){$('et').textContent='星球耗盡，蘑菇榮光不息';$('end').hidden=false}
+ else if(!G.sel){$('et').textContent='菌群覆滅';$('end').hidden=false}
  if(mode==='ro'||mode==='te')render();
 };
 })();
